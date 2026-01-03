@@ -47,8 +47,7 @@ export default function MyPostsClient() {
         const postsRef = collection(firestore, 'posts');
         const q = query(
             postsRef,
-            where('authorId', '==', user.uid),
-            orderBy('createdAt', 'desc')
+            where('authorId', '==', user.uid)
         );
 
         const unsubscribe = onSnapshot(q, async (snapshot) => {
@@ -73,6 +72,9 @@ export default function MyPostsClient() {
                 const likeSnap = await getDoc(likeRef);
                 return { ...post, isLiked: likeSnap.exists() };
             }));
+
+            // Sort posts on the client-side
+            postsWithLikes.sort((a, b) => (b.createdAt as Date).getTime() - (a.createdAt as Date).getTime());
 
             setPosts(postsWithLikes);
             setLoading(false);
