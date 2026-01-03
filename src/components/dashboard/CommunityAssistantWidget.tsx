@@ -67,6 +67,7 @@ export default function CommunityAssistantWidget() {
             <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                     <Bot /> Community Assistant
+                    <span className="sr-only">Community Assistant Dialog</span>
                 </CardTitle>
                 <CardDescription>I can help you find discussions, groups, and more. What are you looking for?</CardDescription>
             </CardHeader>
