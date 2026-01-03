@@ -7,9 +7,9 @@ import { z } from 'zod';
 export const searchDiscussions = ai.defineTool(
   {
     name: 'searchDiscussions',
-    description: 'Search for discussion threads based on a query.',
+    description: 'Search for discussions (threads) in the community forum.',
     inputSchema: z.object({
-      query: z.string().describe('The search term to find discussions.'),
+      query: z.string().describe('The search query for discussion titles.'),
     }),
     outputSchema: z.array(
       z.object({
@@ -19,57 +19,30 @@ export const searchDiscussions = ai.defineTool(
       })
     ),
   },
-  async (input) => {
-    if (!adminFirestore) {
-      console.log('Firestore admin not initialized, skipping discussion search.');
-      return [];
-    }
-    const snapshot = await adminFirestore
-      .collection('threads')
-      .where('title', '>=', input.query)
-      .where('title', '<=', input.query + '\uf8ff')
+  async ({ query }) => {
+    console.log(`Searching discussions for: "${query}"`);
+    const threadsRef = adminFirestore.collection('threads');
+    
+    // Firestore doesn't support full-text search natively.
+    // This is a basic prefix-match search.
+    const snapshot = await threadsRef
+      .where('title', '>=', query)
+      .where('title', '<=', query + '\uf8ff')
       .limit(5)
       .get();
+      
+    if (snapshot.empty) {
+        console.log("No matching discussions found.");
+        return [];
+    }
 
-    return snapshot.docs.map((doc) => ({
+    const results = snapshot.docs.map((doc) => ({
       id: doc.id,
       title: doc.data().title,
       url: `/forum/threads/${doc.id}`,
     }));
-  }
-);
-
-export const searchGroups = ai.defineTool(
-  {
-    name: 'searchGroups',
-    description: 'Search for community groups based on a query.',
-    inputSchema: z.object({
-      query: z.string().describe('The search term to find groups.'),
-    }),
-    outputSchema: z.array(
-      z.object({
-        id: z.string(),
-        name: z.string(),
-        url: z.string(),
-      })
-    ),
-  },
-  async (input) => {
-    if (!adminFirestore) {
-        console.log('Firestore admin not initialized, skipping group search.');
-        return [];
-    }
-    const snapshot = await adminFirestore
-      .collection('groups')
-      .where('name', '>=', input.query)
-      .where('name', '<=', input.query + '\uf8ff')
-      .limit(5)
-      .get();
     
-    return snapshot.docs.map((doc) => ({
-        id: doc.id,
-        name: doc.data().name,
-        url: `/chat/${doc.id}`,
-    }));
+    console.log("Found discussions:", results);
+    return results;
   }
 );

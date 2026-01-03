@@ -1,8 +1,7 @@
-
 'use client';
 
 import { useNotifications } from '@/hooks/use-notifications';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Bell, BellRing, Loader2 } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -80,11 +79,6 @@ export default function NotificationDropdown() {
           </div>
         </ScrollArea>
       </CardContent>
-      <CardFooter>
-        <Button variant="outline" className="w-full">View all notifications</Button>
-      </CardFooter>
     </Card>
   );
 }
-
-    
